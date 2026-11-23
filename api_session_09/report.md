@@ -42,3 +42,17 @@
 ### Gọi API sau thời điểm Sunset
 ![alt text](image-6.png)
 
+---
+
+## Practice 4:
+### Case 1: Ưu tiên cao nhất — Header
+![alt text](image-7.png)
+
+### Case 2: Tài khoản trong Allow-list
+![alt text](image-8.png)
+
+### Case 3: Tài khoản thường khi V2_PERCENT = 5
+![alt text](image-9.png)
+
+### Case 4: Tăng tỷ lệ Rollout V2_PERCENT = 100
+![alt text](image-10.png)
