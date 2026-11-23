@@ -1,12 +1,52 @@
-from flask import Flask
-from blueprints.v1 import bp as v1_bp
-from blueprints.v2 import bp as v2_bp
+from functools import wraps
+from flask import Flask, jsonify, request
+
+LATEST = "2"
+SUPPORTED = {"1", "2", "2024-06-20"}
+USERS = {1: {"f": "Văn", "l": "Nguyễn", "e": "a@vnu.vn"}}
 
 app = Flask(__name__)
-app.register_blueprint(v1_bp, url_prefix="/api/v1")
-app.register_blueprint(v2_bp, url_prefix="/api/v2")
+app.json.ensure_ascii = False  
 
-print(app.url_map)
+
+def api_version(supported=SUPPORTED, default=LATEST):
+    def decorate(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            v = request.headers.get("X-API-Version", default)
+            if v not in supported:
+                return jsonify(error="unsupported version",
+                               supported=sorted(supported)), 400
+            result = fn(v, *args, **kwargs)
+            body, status = result if isinstance(result, tuple) else (result, 200)
+            response = jsonify(body)
+            response.status_code = status
+            response.headers["X-API-Version-Served"] = v
+            return response
+        return wrapper
+    return decorate
+
+
+def _ser_v1(uid, u):
+    return {"id": uid, "full_name": f"{u['f']} {u['l']}"}
+
+
+def _ser_v2(uid, u):
+    return {"id": uid, "first_name": u["f"],
+            "last_name": u["l"], "email": u["e"]}
+
+
+SERIALIZERS = {"1": _ser_v1, "2": _ser_v2, "2024-06-20": _ser_v2}
+
+
+@app.route("/users/<int:uid>")
+@api_version()
+def get_user(version, uid):
+    u = USERS.get(uid)
+    if not u:
+        return {"error": "not found"}, 404
+    return SERIALIZERS[version](uid, u)
+
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5005)
+    app.run(debug=True, port=5000)
