@@ -36,3 +36,9 @@
 ---
 
 ## Practice 3:
+### Gọi API trước thời điểm Sunset
+![alt text](image-5.png)
+
+### Gọi API sau thời điểm Sunset
+![alt text](image-6.png)
+
