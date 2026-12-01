@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - JWT_SECRET=my-super-secret
+      - DATABASE_URL=/tmp/data.db
+      - REDIS_URI=redis://redis:6379
+      - FORCE_HTTPS=false
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
